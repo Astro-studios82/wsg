@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071426">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WSG">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./wsg-icon-192.png">
+  <title>WSG — Your people. Your space.</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050b14;--panel:#0a1728;--panel2:#10233a;--panel3:#172d47;--line:rgba(185,211,242,.13);--text:#f4f8ff;--muted:#92a7c1;--blue:#438dff;--blue2:#1d65d8;--good:#64d7ad;--bad:#ff7584;--shadow:0 18px 50px rgba(0,0,0,.32);--r:22px}
+    [data-theme=light]{color-scheme:light;--bg:#edf3fa;--panel:#fff;--panel2:#f1f5fb;--panel3:#e4edf8;--line:rgba(22,48,78,.13);--text:#11243a;--muted:#647991;--blue:#226ee8;--blue2:#1558c4;--shadow:0 18px 50px rgba(17,40,70,.10)}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,rgba(48,113,198,.16),transparent 48%),var(--bg)}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .app-shell{width:min(100%,560px);min-height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:var(--bg)}
+    .topbar{height:68px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(6,15,27,.86);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
+    [data-theme=light] .topbar{background:rgba(255,255,255,.9)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-mark{width:41px;height:41px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#153963,#071426);border:1px solid rgba(113,173,255,.3);color:#fff;font-weight:950;letter-spacing:-1px}
+    .brand-name{font-size:16px;font-weight:900;letter-spacing:.14em}
+    .brand-sub{color:var(--muted);font-size:9px;letter-spacing:.1em;margin-top:2px}
+    .icon-btn{width:41px;height:41px;border-radius:14px;border:1px solid var(--line);color:var(--text);background:var(--panel);display:grid;place-items:center;font-size:18px}
+    .main{padding:19px 16px 105px;min-height:calc(100dvh - 140px)}
+    .bottom-nav{position:fixed;z-index:12;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);padding:9px 7px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-top:1px solid var(--line);background:rgba(5,12,22,.94);backdrop-filter:blur(18px)}
+    [data-theme=light] .bottom-nav{background:rgba(255,255,255,.94)}
+    .nav-btn{min-width:0;border:0;background:transparent;color:var(--muted);border-radius:15px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:750}
+    .nav-btn.active{color:var(--blue);background:rgba(67,141,255,.10)}
+    .nav-icon{font-size:20px;line-height:1.1}
+    .camera-nav .nav-icon{width:38px;height:38px;border-radius:14px;background:linear-gradient(145deg,#236ac8,#102b50);display:grid;place-items:center;color:#fff;font-size:23px;margin-top:-12px;border:2px solid var(--bg);box-shadow:0 5px 18px rgba(25,102,210,.3)}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 18px}
+    .eyebrow{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+    h1{font-size:29px;margin:4px 0 0;letter-spacing:-.045em;line-height:1.05}
+    h2{font-size:18px;margin:0;letter-spacing:-.025em}
+    h3{font-size:14px;margin:0}
+    p{color:var(--muted)}
+    .subcopy{margin:7px 0 0;font-size:13px;line-height:1.5}
+    .card{background:linear-gradient(150deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+    .row{display:flex;align-items:center;gap:9px}
+    .grow{flex:1;min-width:0}
+    .pill{border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:var(--muted);font-size:10px;font-weight:750}
+    .muted{color:var(--muted)}
+    .field{width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 13px;color:var(--text);outline:none}
+    .field:focus,textarea:focus{border-color:rgba(67,141,255,.75);box-shadow:0 0 0 3px rgba(67,141,255,.12)}
+    .field-label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin:0 2px 7px}
+    .field-group{margin-bottom:13px}
+    .primary,.secondary,.danger-btn{border:0;border-radius:14px;min-height:46px;padding:0 15px;font-weight:800}
+    .primary{background:linear-gradient(135deg,#438dff,#1d65d8);color:#fff;box-shadow:0 8px 22px rgba(29,101,216,.22)}
+    .secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+    .danger-btn{background:rgba(255,91,112,.14);color:var(--bad);border:1px solid rgba(255,91,112,.22)}
+    .full{width:100%}
+    .small-btn{min-height:36px;padding:0 11px;border-radius:11px;font-size:12px}
+    .list{display:grid;gap:8px}
+    .list-row{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border-radius:17px;border:1px solid transparent;background:var(--panel);color:var(--text);text-align:left}
+    .list-row:hover{border-color:var(--line);background:var(--panel2)}
+    .avatar{flex:0 0 47px;width:47px;height:47px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:900;background:#2868a9}
+    .avatar.small{width:39px;height:39px;flex-basis:39px;border-radius:13px;font-size:13px}
+    .avatar.big{width:90px;height:90px;border-radius:28px;font-size:25px;margin:0 auto 12px}
+    .section-label{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.13em;font-weight:850}
+    .section-label button{border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:800}
+    .chat-name{font-weight:850;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .chat-meta{font-size:11px;color:var(--muted);margin-top:4px}
+    .chat-time{font-size:10px;color:var(--muted)}
+    .empty{border:1px dashed var(--line);border-radius:19px;padding:24px 17px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+    .empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+    .badge-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#687b91;vertical-align:middle;margin-right:4px}
+    .badge-dot.online{background:#48d4a2;box-shadow:0 0 0 3px rgba(72,212,162,.1)}
+    .auth-screen{width:min(100%,460px);margin:0 auto;padding:30px 18px 50px}
+    .auth-logo{font-size:36px;font-weight:1000;letter-spacing:.15em;color:#fff;text-align:center;margin:18px 0}
+    .auth-panel{padding:20px;margin-top:20px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);padding:4px;border-radius:13px;margin-bottom:19px}
+    .auth-tabs button{border:0;border-radius:10px;background:transparent;color:var(--muted);padding:11px 5px;font-size:12px;font-weight:850}
+    .auth-tabs button.active{background:var(--panel3);color:var(--text);box-shadow:0 2px 9px rgba(0,0,0,.12)}
+    .auth-error{display:none;color:var(--bad);font-size:12px;margin:9px 2px}
+    .auth-error.show{display:block}
+    .hint{font-size:10px;color:var(--muted);line-height:1.5}
+    .auth-note{border:1px solid rgba(67,141,255,.2);background:rgba(67,141,255,.07);border-radius:13px;padding:11px 12px;font-size:10px;line-height:1.55;color:var(--muted);margin-top:13px}
+    .password-wrap{position:relative}
+    .password-wrap .field{padding-right:68px}
+    .password-toggle{position:absolute;right:10px;top:7px;min-height:34px;padding:0 9px;background:transparent;color:var(--blue);border:0;font-size:12px;font-weight:850}
+    .chat-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 175px)}
+    .chat-top{display:flex;align-items:center;gap:9px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+    .back-btn{width:35px;height:38px;border:0;background:transparent;color:var(--blue);font-size:28px}
+    .chat-messages{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:15px 0;flex:1;overflow-y:auto;min-height:260px}
+    .bubble{max-width:88%;align-self:flex-start;border:1px solid var(--line);background:var(--panel2);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+    .bubble time{display:block;text-align:left;font-size:9px;color:var(--muted);margin-top:5px}
+    .sender-name{display:block;font-size:10px;color:var(--blue);font-weight:850;margin-bottom:3px}
+    .bubble img,.bubble video{display:block;max-width:100%;max-height:280px;border-radius:11px;margin:4px 0}
+    .bubble audio{max-width:100%}
+    .composer{display:flex;align-items:center;gap:6px;padding:9px 0 calc(8px + env(safe-area-inset-bottom));position:sticky;bottom:75px;background:var(--bg)}
+    .composer input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:15px;padding:0 12px;outline:none}
+    .composer button{width:41px;height:41px;flex:0 0 41px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px}
+    .composer .send{background:var(--blue);color:#fff;border:0}
+    .group-strip{display:flex;gap:12px;overflow-x:auto;padding:10px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .member{min-width:48px;text-align:center}
+    .member .avatar{width:36px;height:36px;min-width:36px;border-radius:12px;margin:0 auto 4px;font-size:11px}
+    .member span:last-child{display:block;font-size:9px;color:var(--muted)}
+    .camera-box{height:min(57dvh,570px);min-height:330px;position:relative;border-radius:27px;overflow:hidden;background:linear-gradient(145deg,#142a45,#03070e);border:1px solid var(--line)}
+    .camera-box video{width:100%;height:100%;object-fit:cover}
+    .camera-overlay{position:absolute;inset:auto 0 0;padding:20px 14px;background:linear-gradient(transparent,rgba(0,0,0,.68));display:flex;align-items:center;justify-content:space-between}
+    .shutter{width:68px;height:68px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.35);box-shadow:0 4px 22px #0006}
+    .camera-tools{display:flex;justify-content:center;gap:12px;margin-top:13px}
+    .camera-tools button{min-width:85px}
+    .media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .media-tile{aspect-ratio:1;position:relative;overflow:hidden;border-radius:15px;border:1px solid var(--line);background:var(--panel2);padding:0;color:var(--text)}
+    .media-tile img,.media-tile video{width:100%;height:100%;object-fit:cover}
+    .map-box{height:48dvh;min-height:300px;border:1px solid var(--line);border-radius:21px;overflow:hidden;background:var(--panel2);position:relative}
+    .map-zoom{position:absolute;right:11px;top:11px;display:grid;gap:7px;z-index:3}
+    .map-zoom button{width:40px;height:40px;border:1px solid #839bb655;border-radius:12px;background:rgba(6,19,36,.86);color:#fff;font-size:23px;font-weight:800;box-shadow:0 3px 14px #0004}
+    .map-fallback{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center;color:var(--muted)}
+    .location-list{display:grid;gap:8px;margin-top:14px}
+    .location-row{padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);display:flex;align-items:center;gap:10px}
+    .profile-card{text-align:center;padding:22px}
+    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;border-bottom:1px solid var(--line)}
+    .setting-row:last-child{border-bottom:0}
+    .setting-info strong{display:block;font-size:12px}
+    .setting-info span{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+    .switch{width:42px;height:24px;accent-color:var(--blue)}
+    .notice{font-size:10px;color:var(--muted);line-height:1.5;padding:11px 12px;border:1px solid var(--line);border-radius:13px;margin-top:12px}
+    .modal-root{position:fixed;inset:0;z-index:30}
+    .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.64);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+    .modal{width:min(100%,520px);max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .toast{position:fixed;z-index:60;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#12243a;color:#fff;padding:11px 15px;border:1px solid rgba(255,255,255,.14);border-radius:14px;font-size:12px;max-width:90vw;text-align:center;transition:.2s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .call-screen{position:fixed;z-index:50;inset:0;background:#071426;color:#fff;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 17px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+    .call-head{display:flex;justify-content:space-between;align-items:center}
+    .call-head small{color:#c1d5eb;font-size:10px;letter-spacing:.13em;font-weight:850}
+    .call-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 0}
+    .call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;max-height:100%;overflow:auto}
+    .call-grid.single{grid-template-columns:1fr;max-width:430px;margin:auto;height:100%}
+    .call-grid.single>.call-person:not(.local-pip){height:100%;min-height:300px}
+    .call-grid.single .call-avatar{width:180px;height:180px;border-radius:55px;font-size:48px}
+    .call-grid.single .local-pip{position:absolute;right:10px;bottom:10px;width:100px;height:140px;min-height:0;z-index:3;border-radius:17px}
+    .call-person{min-height:140px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff12;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;overflow:hidden;position:relative}
+    .call-person video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .call-avatar{width:106px;height:106px;border-radius:34px;display:grid;place-items:center;font-size:31px;font-weight:950;box-shadow:0 22px 55px #0005}
+    .call-timer{font-size:13px;color:#d4e1ef;font-variant-numeric:tabular-nums;margin-top:8px}
+    .call-controls{display:flex;justify-content:center;gap:12px;padding-top:12px}
+    .call-controls button{width:55px;height:55px;border-radius:21px;border:1px solid #ffffff35;background:#ffffff18;color:#fff;font-size:20px}
+    .call-controls button[aria-pressed=true]{background:#f4f7fb;color:#13243a}
+    .call-controls .hang{background:#e4485d;border-color:#e4485d;width:64px}
+    .call-status{text-align:center;color:#c4d5e7;font-size:12px;margin:6px 0}
+    @media(min-width:650px){.main{padding-left:22px;padding-right:22px}.modal-backdrop{align-items:center}}
+  </style>
+</head>
+<body>
+  <section id="auth" class="auth-screen">
+    <div class="auth-logo">WSG</div>
+    <div class="eyebrow" style="text-align:center">YOUR PEOPLE. YOUR SPACE.</div>
+    <h1 style="text-align:center;margin-top:10px">Stay close.<br><span style="color:var(--blue)">Keep it personal.</span></h1>
+    <p class="subcopy" style="text-align:center;max-width:330px;margin:10px auto">Private conversations with people you know.</p>
+    <div class="card auth-panel">
+      <div class="auth-tabs"><button id="signupTab" class="active" type="button">Create account</button><button id="loginTab" type="button">Log in</button></div>
+      <form id="authForm">
+        <div class="field-group"><label class="field-label" for="email">Email address</label><input id="email" class="field" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+        <div class="field-group"><label class="field-label" for="password">Password</label><div class="password-wrap"><input id="password" class="field" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required><button id="togglePassword" class="password-toggle" type="button">Show</button></div></div>
+        <div id="signupFields">
+          <div class="field-group"><label class="field-label" for="displayName">Display name</label><input id="displayName" class="field" maxlength="24" placeholder="What friends call you"></div>
+          <div class="field-group"><label class="field-label" for="username">Username</label><input id="username" class="field" maxlength="20" autocapitalize="none" placeholder="yourusername"></div>
+          <div class="field-group"><label class="field-label" for="inviteCode">Private invite code</label><input id="inviteCode" class="field" autocapitalize="characters" placeholder="Get a one-time code from the app owner"></div>
+          <div class="field-group"><label class="field-label" for="avatarColor">Avatar colour</label><select id="avatarColor" class="field"><option value="#438dff">Electric blue</option><option value="#7458d6">Violet</option><option value="#138b83">Teal</option><option value="#d27a36">Amber</option><option value="#31506f">Midnight</option></select></div>
+        </div>
+        <div id="authError" class="auth-error" role="alert"></div>
+        <button id="authSubmit" class="primary full" type="submit">Create account</button>
+      </form>
+      <div class="row" style="justify-content:center;margin-top:13px"><button id="forgotPassword" type="button" style="border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800">Forgot password?</button></div>
+      <div class="auth-note"><b>Private access.</b> Account creation needs a one-time invitation code. Use a password you do not use anywhere else. Follow the age and account rules that apply where you live. WSG is a private messaging project, not a way to get around platform restrictions.</div>
+      <div id="connectionNote" class="hint" style="margin-top:12px">Checking backend configuration…</div>
+    </div>
+  </section>
+
+  <section id="app" class="app-shell hidden">
+    <header class="topbar"><div class="brand"><div class="brand-mark">WSG</div><div><div class="brand-name">WSG</div><div class="brand-sub">YOUR PEOPLE. YOUR SPACE.</div></div></div><button id="headerAction" class="icon-btn" aria-label="Add friend">＋</button></header>
+    <main id="main" class="main"></main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn" data-tab="chats"><span class="nav-icon">▤</span><span>Chats</span></button>
+      <button class="nav-btn" data-tab="map"><span class="nav-icon">⌖</span><span>Map</span></button>
+      <button class="nav-btn camera-nav active" data-tab="camera"><span class="nav-icon">◎</span><span>Camera</span></button>
+      <button class="nav-btn" data-tab="photos"><span class="nav-icon">▦</span><span>Photos</span></button>
+      <button class="nav-btn" data-tab="profile"><span class="nav-icon">◉</span><span>Profile</span></button>
+    </nav>
+  </section>
+  <div id="modalRoot" class="modal-root"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="callRoot"></div>
+
+  <script src="./config.js"></script>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { Room, RoomEvent, Track } from 'https://esm.sh/livekit-client@2.26.2';
+
+    const $ = id => document.getElementById(id);
+    const cfg = window.WSG_CONFIG || {};
+    const supabaseBrowserKey = cfg.SUPABASE_PUBLISHABLE_KEY || cfg.SUPABASE_ANON_KEY || '';
+    const configured = /^https:\/\/.+\.supabase\.co$/.test(cfg.SUPABASE_URL || '') && !!supabaseBrowserKey && !String(supabaseBrowserKey).includes('YOUR_');
+    let sb = null;
+    if (configured) sb = createClient(cfg.SUPABASE_URL, supabaseBrowserKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+    const state = {
+      user:null, profile:null, startingUserId:null, tab:'camera', conversations:[], friends:[], incomingRequests:[], activeConversation:null,
+      messages:[], chatChannel:null, globalChannel:null, callChannel:null, callRoom:null, callSession:null,
+      cameraStream:null, mediaRecorder:null, mediaChunks:[], voiceRecorder:null, voiceStream:null, voiceChunks:[],
+      gallery:[], vaultKey:null, vaultUnlocked:false, map:null, mapkitReady:false, mapPins:[], liveCallStartedAt:null, callTimer:null,
+      activeCallModal:false, endingCall:false, incomingCall:null, callConversation:null, callHeartbeat:null, focusMapPinId:null, theme:localStorage.getItem('wsg-theme')||'system', currentCamera:'user'
+    };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const initials = s => String(s||'WSG').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+    const fmt = d => new Date(d).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const since = d => {const mins=Math.max(0,Math.floor((Date.now()-new Date(d).getTime())/60000));return mins===0?'now':mins<60?`${mins}m ago`:mins<1440?`${Math.floor(mins/60)}h ago`:`${Math.floor(mins/1440)}d ago`;};
+    const activeLabel = p => {const mins=Math.max(0,Math.floor((Date.now()-new Date(p?.last_seen_at||0).getTime())/60000));return mins<2?'Active now':mins<60?`Active ${mins}m ago`:mins<1440?`Active ${Math.floor(mins/60)}h ago`:'Away';};
+    const activeIndicator = p => `<span class="badge-dot ${Date.now()-new Date(p?.last_seen_at||0).getTime()<120000?'online':''}"></span>${esc(activeLabel(p))}`;
+    function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2800);}
+    function applyTheme(){const v=state.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):state.theme;document.documentElement.dataset.theme=v;}
+    function authError(msg){$('authError').textContent=msg;$('authError').classList.add('show');}
+    function clearAuthError(){$('authError').textContent='';$('authError').classList.remove('show');}
+    let authMode='signup';
+    function setAuthMode(mode){authMode=mode;const sign=mode==='signup';$('signupFields').classList.toggle('hidden',!sign);$('signupTab').classList.toggle('active',sign);$('loginTab').classList.toggle('active',!sign);$('authSubmit').textContent=sign?'Create account':'Log in';$('password').autocomplete=sign?'new-password':'current-password';clearAuthError();}
+    $('signupTab').onclick=()=>setAuthMode('signup');$('loginTab').onclick=()=>setAuthMode('login');$('togglePassword').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('togglePassword').textContent=p.type==='password'?'Show':'Hide';};
+    if(!configured){$('connectionNote').textContent='Backend not configured yet. Add your Supabase URL and publishable/anon key to config.js, then run the SQL setup.';$('connectionNote').style.color='#ffb56b';$('authSubmit').disabled=true;}
+    else $('connectionNote').textContent='Secure backend configured. Sign in or use your invitation code to create an account.';
+
+    $('authForm').addEventListener('submit',async e=>{
+      e.preventDefault();clearAuthError();if(!sb){authError('Configure Supabase in config.js first.');return;}
+      const email=$('email').value.trim().toLowerCase(),password=$('password').value;
+      if(!email||password.length<8){authError('Enter a valid email and a password of at least 8 characters.');return;}
+      $('authSubmit').disabled=true;$('authSubmit').textContent='Please wait…';
+      try{
+        if(authMode==='signup'){
+          const displayName=$('displayName').value.trim(),username=$('username').value.trim().replace(/^@/,'').toLowerCase(),inviteCode=$('inviteCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+          if(displayName.length<2||!/^[a-z0-9._]{3,20}$/.test(username)||inviteCode.length<10)throw new Error('Check your display name, username and private invite code.');
+          const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:displayName,username,avatar_color:$('avatarColor').value,invite_code:inviteCode}}});
+          if(error)throw error;
+          if(!data.session){toast('Check your email to confirm your account, then log in.');setAuthMode('login');}
+          else toast('Account created. Welcome to WSG.');
+        }else{
+          const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+        }
+      }catch(err){authError(err.message||'Could not complete account access.');}
+      finally{$('authSubmit').disabled=false;$('authSubmit').textContent=authMode==='signup'?'Create account':'Log in';}
+    });
+    $('forgotPassword').onclick=async()=>{if(!sb)return authError('Configure the backend first.');const email=$('email').value.trim();if(!email)return authError('Enter your email address first.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)authError(error.message);else toast('Password reset email sent if that account exists.');};
+
+    async function loadProfile(){const {data,error}=await sb.from('profiles').select('*').eq('id',state.user.id).single();if(error)throw error;state.profile=data;}
+    async function updateLastSeen(){if(!state.user||document.visibilityState!=='visible')return;await sb.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',state.user.id);}
+    let seenTimer=null;
+    async function enterApp(user){
+      if(state.user?.id===user.id&&(!$('app').classList.contains('hidden')||state.startingUserId===user.id))return;
+      state.startingUserId=user.id;state.user=user;
+      try{await loadProfile();await refreshAll();}
+      catch(e){state.user=null;state.profile=null;toast('Could not load your WSG account: '+e.message);state.startingUserId=null;return;}
+      state.startingUserId=null;$('auth').classList.add('hidden');$('app').classList.remove('hidden');state.tab='camera';state.activeConversation=null;applyTheme();await updateLastSeen();clearInterval(seenTimer);seenTimer=setInterval(updateLastSeen,60000);subscribeGlobal();render();
+    }
+    async function leaveApp(){stopCamera();stopVoiceRecording(true);if(state.callSession)await endCall(true);state.vaultKey=null;state.user=null;state.profile=null;state.activeConversation=null;state.conversations=[];state.friends=[];state.messages=[];clearInterval(seenTimer);if(state.globalChannel)await sb.removeChannel(state.globalChannel);if(state.chatChannel)await sb.removeChannel(state.chatChannel);if(state.callChannel)await sb.removeChannel(state.callChannel);state.globalChannel=null;state.chatChannel=null;state.callChannel=null;state.callSession=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden');$('password').value='';setAuthMode('login');}
+    $('headerAction').onclick=()=>openAddFriend();
+    document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!=='camera')stopCamera();state.tab=b.dataset.tab;state.activeConversation=null;if(state.chatChannel){sb.removeChannel(state.chatChannel);state.chatChannel=null;}render();}));
+    async function refreshAll(){await Promise.all([loadConversations(),loadFriends(),loadRequests()]);}
+    async function loadConversations(){const {data,error}=await sb.from('conversations').select('id,type,title,created_at,conversation_members(user_id,profile:profiles(id,username,display_name,avatar_color,last_seen_at))').order('created_at',{ascending:false});if(error)throw error;state.conversations=data||[];}
+    async function loadFriends(){const {data,error}=await sb.from('friendships').select('friend_id');if(error)throw error;const ids=(data||[]).map(x=>x.friend_id);if(!ids.length){state.friends=[];return;}const result=await sb.from('profiles').select('id,username,display_name,avatar_color,last_seen_at').in('id',ids).order('username');if(result.error)throw result.error;state.friends=result.data||[];}
+    async function loadRequests(){const {data,error}=await sb.from('friend_requests').select('id,from_user,to_user,status,created_at').eq('to_user',state.user.id).eq('status','pending').order('created_at',{ascending: false});if(error)throw error;const ids=(data||[]).map(x=>x.from_user);let profiles=[];if(ids.length){const p=await sb.from('profiles').select('id,username,display_name,avatar_color').in('id',ids);if(p.error)throw p.error;profiles=p.data||[];}state.incomingRequests=(data||[]).map(r=>({...r,profile:profiles.find(p=>p.id===r.from_user)}));}
+
+    function render(){applyTheme();document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));$('headerAction').classList.toggle('hidden',state.tab==='camera'||state.tab==='photos'||state.tab==='map'||state.tab==='profile');if(state.activeConversation){renderChat();return;}if(state.tab==='chats')renderChats();else if(state.tab==='map')renderMap();else if(state.tab==='camera')renderCamera();else if(state.tab==='photos')renderPhotos();else renderProfile();}
+    function conversationTitle(c){if(c.type==='group')return c.title||'Group chat';const other=(c.conversation_members||[]).map(x=>x.profile).find(p=>p?.id!==state.user.id);return other?.display_name||other?.username||'Direct chat';}
+    function conversationMembers(c){return (c.conversation_members||[]).map(x=>x.profile).filter(Boolean);}
+    async function lastMessage(c){const {data}=await sb.from('messages').select('content,created_at,attachment_type').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(1).maybeSingle();return data;}
+    async function renderChats(){
+      $('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">YOUR PEOPLE</div><h1>Chats</h1><p class="subcopy">Private conversations and group calls.</p></div><div class="row"><button id="addFriend" class="secondary small-btn">＋ Add</button><button id="newGroup" class="primary small-btn">New group</button></div></div>
+        <div id="requestsArea"></div><div class="section-label"><span>Conversations</span><button id="refreshChats">Refresh</button></div><div id="chatList" class="list"></div>
+        <div class="section-label"><span>Friends</span><span class="pill">${state.friends.length}</span></div><div id="friendList" class="list"></div>`;
+      $('addFriend').onclick=openAddFriend;$('newGroup').onclick=openCreateGroup;$('refreshChats').onclick=async()=>{await refreshAll();renderChats();};
+      if(state.incomingRequests.length){$('requestsArea').innerHTML=`<div class="section-label"><span>Friend requests</span><span class="pill">${state.incomingRequests.length} waiting</span></div><div class="list">${state.incomingRequests.map(r=>`<div class="list-row"><div class="avatar" style="background:${esc(r.profile?.avatar_color||'#438dff')}">${esc(initials(r.profile?.display_name))}</div><div class="grow"><div class="chat-name">${esc(r.profile?.display_name||'WSG member')}</div><div class="chat-meta">@${esc(r.profile?.username||'')}</div></div><button class="primary small-btn" data-accept="${r.id}">Accept</button><button class="secondary small-btn" data-decline="${r.id}">×</button></div>`).join('')}</div>`;document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>respondRequest(b.dataset.accept,'accepted'));document.querySelectorAll('[data-decline]').forEach(b=>b.onclick=()=>respondRequest(b.dataset.decline,'declined'));}
+      else $('requestsArea').innerHTML='';
+      const list=$('chatList');if(!state.conversations.length)list.innerHTML=`<div class="empty"><strong>No conversations yet</strong>Add a friend by username, then start a private chat or group.</div>`;
+      else{const rows=await Promise.all(state.conversations.map(async c=>({c,last:await lastMessage(c)})));list.innerHTML=rows.map(({c,last})=>{const title=conversationTitle(c),members=conversationMembers(c),other=members.find(p=>p.id!==state.user.id);return `<button class="list-row" data-open-chat="${c.id}"><div class="avatar" style="background:${esc(other?.avatar_color||'#1f548f')}">${esc(c.type==='group'?'GC':initials(title))}</div><div class="grow"><div class="chat-name">${esc(title)}</div><div class="chat-meta">${c.type==='group'?`${members.length} members`:'Private conversation'} · ${last?.attachment_type?'Attachment':last?'New message':'Start chatting'}</div></div><span class="chat-time">${last?since(last.created_at):''}</span></button>`;}).join('');document.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>openConversation(b.dataset.openChat));}
+      $('friendList').innerHTML=state.friends.length?state.friends.map(f=>`<button class="list-row" data-friend-chat="${f.id}"><div class="avatar" style="background:${esc(f.avatar_color)}">${esc(initials(f.display_name))}</div><div class="grow"><div class="chat-name">${esc(f.display_name)}</div><div class="chat-meta">@${esc(f.username)}</div></div><span class="chat-meta" data-friend-status="${f.id}">${activeIndicator(f)}</span></button>`).join(''):`<div class="empty">Your accepted friends will appear here.</div>`;
+      document.querySelectorAll('[data-friend-chat]').forEach(b=>b.onclick=()=>startDirect(b.dataset.friendChat));
+    }
+    async function respondRequest(id,status){const {error}=await sb.rpc('respond_friend_request',{p_request_id:id,p_status:status});if(error){toast(error.message);return;}await refreshAll();renderChats();toast(status==='accepted'?'Friend added.':'Request declined.');}
+
+    function openModal(html){$('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal">${html}</div></div>`;$('modalRoot').querySelector('[data-close]')?.addEventListener('click',closeModal);$('modalRoot').querySelector('.modal-backdrop').addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))closeModal();});}
+    function closeModal(){$('modalRoot').innerHTML='';}
+    function openAddFriend(){openModal(`<div class="modal-head"><h2>Add by username</h2><button class="icon-btn" data-close>×</button></div><p class="subcopy">Search for someone you know by their exact WSG username.</p><div class="row" style="margin:14px 0"><input id="friendSearch" class="field" placeholder="Search username" autocapitalize="none"><button id="runFriendSearch" class="primary">Search</button></div><div id="friendResults" class="list"></div>`);$('runFriendSearch').onclick=searchProfiles;$('friendSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchProfiles();});}
+    async function searchProfiles(){const q=$('friendSearch').value.trim().replace(/^@/,'').toLowerCase();if(q.length<3){$('friendResults').innerHTML='<div class="empty">Enter at least 3 characters.</div>';return;}const {data,error}=await sb.rpc('search_wsg_profile',{p_username:q});if(error){$('friendResults').textContent=error.message;return;}if(!data.length){$('friendResults').innerHTML='<div class="empty">No matching usernames.</div>';return;}const existing=state.friends.map(f=>f.id);$('friendResults').innerHTML=data.map(p=>`<div class="list-row"><div class="avatar" style="background:${esc(p.avatar_color)}">${esc(initials(p.display_name))}</div><div class="grow"><div class="chat-name">${esc(p.display_name)}</div><div class="chat-meta">@${esc(p.username)}</div></div>${existing.includes(p.id)?'<span class="pill">Friends</span>':`<button class="primary small-btn" data-add-user="${p.id}">Add</button>`}</div>`).join('');document.querySelectorAll('[data-add-user]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.addUser));}
+    async function sendFriendRequest(id){const {error}=await sb.from('friend_requests').insert({from_user:state.user.id,to_user:id});if(error)toast(error.code==='23505'?'A request between you already exists.':error.message);else toast('Friend request sent.');}
+    async function startDirect(friendId){const {data,error}=await sb.rpc('create_direct_conversation',{p_friend:friendId});if(error){toast(error.message);return;}closeModal();await loadConversations();await openConversation(data);}
+    function openCreateGroup(){if(!state.friends.length){toast('Add friends before creating a group.');return;}openModal(`<div class="modal-head"><h2>New group</h2><button class="icon-btn" data-close>×</button></div><div class="field-group"><label class="field-label">Group name</label><input id="groupTitle" class="field" maxlength="40" placeholder="Give your group a name"></div><div class="section-label"><span>Choose friends (up to 7)</span></div><div class="list">${state.friends.map(f=>`<label class="list-row"><input type="checkbox" value="${f.id}" class="groupPick"><div class="avatar" style="background:${esc(f.avatar_color)}">${esc(initials(f.display_name))}</div><div class="grow"><div class="chat-name">${esc(f.display_name)}</div><div class="chat-meta">@${esc(f.username)}</div></div></label>`).join('')}</div><button id="createGroupNow" class="primary full" style="margin-top:15px">Create group</button>`);$('createGroupNow').onclick=createGroup;}
+    async function createGroup(){const title=$('groupTitle').value.trim(),ids=[...document.querySelectorAll('.groupPick:checked')].map(x=>x.value);if(title.length<2||!ids.length||ids.length>7){toast('Enter a group name and select 1–7 friends.');return;}const {data,error}=await sb.rpc('create_group_conversation',{p_title:title,p_friend_ids:ids});if(error){toast(error.message);return;}closeModal();await loadConversations();await openConversation(data);}
+
+    async function openConversation(id){const c=state.conversations.find(x=>x.id===id);if(!c){await loadConversations();}const conv=state.conversations.find(x=>x.id===id);if(!conv){toast('Conversation not found.');return;}state.activeConversation=conv;await loadMessages();subscribeChat();renderChat();}
+    async function loadMessages(){if(!state.activeConversation)return;const {data,error}=await sb.from('messages').select('*').eq('conversation_id',state.activeConversation.id).order('created_at',{ascending:true}).limit(300);if(error){toast(error.message);return;}state.messages=data||[];}
+    async function subscribeChat(){if(state.chatChannel)await sb.removeChannel(state.chatChannel);const convId=state.activeConversation.id;state.chatChannel=sb.channel('wsg-messages-'+convId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${convId}`},async payload=>{if(!state.activeConversation||state.activeConversation.id!==convId)return;if(!state.messages.some(m=>m.id===payload.new.id)){state.messages.push(payload.new);await renderChat();}}).subscribe();}
+    function renderChat(){const c=state.activeConversation;if(!c)return;const members=conversationMembers(c);$('main').innerHTML=`<div class="chat-screen"><div class="chat-top row" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><button id="backChats" class="back-btn">‹</button><div class="avatar small" style="background:${esc(members.find(p=>p.id!==state.user.id)?.avatar_color||'#1f548f')}">${esc(c.type==='group'?'GC':initials(conversationTitle(c)))}</div><div class="grow"><div class="chat-name">${esc(conversationTitle(c))}</div><div class="chat-meta">${c.type==='group'?`${members.length} people`:'Private conversation'}</div></div><button id="voiceCall" class="icon-btn" aria-label="Start voice call">☎</button><button id="videoCall" class="icon-btn" aria-label="Start video call">▣</button>${c.type==='direct'?'<button id="blockContact" class="icon-btn" aria-label="Block contact">⊘</button>':''}</div>
+        <div id="memberStrip" class="group-strip ${c.type==='direct'?'hidden':''}">${members.map(m=>`<div class="member"><div class="avatar" style="background:${esc(m.avatar_color)}">${esc(initials(m.display_name))}</div><span>${esc(m.id===state.user.id?'You':m.display_name.split(' ')[0])}</span><span data-member-status="${m.id}">${activeIndicator(m)}</span></div>`).join('')}</div>
+        <div id="messageArea" class="chat-messages">${state.messages.map(renderMessage).join('')}</div>
+        <form id="composer" class="composer"><button type="button" id="attachFile" aria-label="Attach photo or video">＋</button><input id="messageInput" maxlength="4000" placeholder="Message…" autocomplete="off"><button type="button" id="shareLocation" aria-label="Share one-time location">⌖</button><button type="button" id="voiceNote" aria-label="Record voice message">🎙</button><button type="submit" class="send" aria-label="Send">➤</button></form><input id="filePicker" class="hidden" type="file" accept="image/*,video/*,audio/*"> </div>`;
+      $('backChats').onclick=()=>{state.activeConversation=null;if(state.chatChannel){sb.removeChannel(state.chatChannel);state.chatChannel=null;}state.tab='chats';render();};
+      $('composer').onsubmit=async e=>{e.preventDefault();const t=$('messageInput').value.trim();if(!t)return;const b=$('messageInput');b.disabled=true;const {error}=await sb.from('messages').insert({conversation_id:c.id,sender_id:state.user.id,content:t});b.disabled=false;if(error)toast(error.message);else b.value='';};
+      $('voiceCall').onclick=()=>startCall('voice',c);$('videoCall').onclick=()=>startCall('video',c);if(c.type==='direct')$('blockContact').onclick=async()=>{const peer=members.find(m=>m.id!==state.user.id);if(!peer)return toast('Contact details are unavailable.');if(!confirm(`Block @${peer.username}? This removes the friendship and closes the direct conversation for both accounts.`))return;const {error}=await sb.rpc('block_wsg_user',{p_target:peer.id});if(error)return toast(error.message);state.activeConversation=null;state.tab='chats';await refreshAll();render();toast('Account blocked.');};$('attachFile').onclick=()=>$('filePicker').click();$('filePicker').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendAttachment(f,c);e.target.value='';};$('shareLocation').onclick=()=>shareOneTimeLocation(c);$('voiceNote').onclick=()=>toggleVoiceNote(c);renderMessageMedia();const area=$('messageArea');area.scrollTop=area.scrollHeight;
+    }
+    function renderMessage(m){const sender=state.activeConversation?.type==='group'&&m.sender_id!==state.user.id?`<span class="sender-name">${esc(conversationMembers(state.activeConversation).find(p=>p.id===m.sender_id)?.display_name||'Group member')}</span>`:'';let body=esc(m.content||'');if(m.location_share_id)body=`<div><b>📍 Location shared</b><div class="chat-meta">One-time pin · expires after 30 minutes</div><button class="secondary small-btn" data-location-share="${m.location_share_id}">View on map</button></div>`;if(m.attachment_path)body=`<div class="attachment" data-attachment="${esc(m.attachment_path)}" data-type="${esc(m.attachment_type||'')}">Loading attachment…</div>`;return `<div class="bubble">${sender}${body}<time>${fmt(m.created_at)}</time></div>`;}
+    async function renderMessageMedia(){for(const el of document.querySelectorAll('[data-attachment]')){const {data,error}=await sb.storage.from('chat-media').createSignedUrl(el.dataset.attachment,60*60);if(error){el.textContent='Attachment unavailable';continue;}const url=data.signedUrl,type=el.dataset.type||'';if(type.startsWith('image/'))el.innerHTML=`<img src="${url}" alt="Shared photo">`;else if(type.startsWith('video/'))el.innerHTML=`<video src="${url}" controls playsinline></video>`;else if(type.startsWith('audio/'))el.innerHTML=`<audio src="${url}" controls></audio>`;else el.textContent='Attachment';}document.querySelectorAll('[data-location-share]').forEach(b=>b.onclick=()=>{state.focusMapPinId=b.dataset.locationShare;state.activeConversation=null;if(state.chatChannel){sb.removeChannel(state.chatChannel);state.chatChannel=null;}state.tab='map';render();});}
+    async function sendAttachment(file,conversation=state.activeConversation){if(file.size>25*1024*1024){toast('Choose a file smaller than 25 MB.');return;}const c=conversation;if(!c)return;toast('Uploading…');const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80);const path=`${c.id}/${state.user.id}/${crypto.randomUUID()}-${clean}`;const up=await sb.storage.from('chat-media').upload(path,file,{contentType:file.type,upsert:false});if(up.error){toast(up.error.message);return;}const {error}=await sb.from('messages').insert({conversation_id:c.id,sender_id:state.user.id,content:'',attachment_path:path,attachment_type:file.type,attachment_name:file.name});if(error){await sb.storage.from('chat-media').remove([path]);toast(error.message);}else toast('Sent.');}
+    async function toggleVoiceNote(conversation=state.activeConversation){if(state.voiceRecorder?.state==='recording'){state.voiceRecorder.stop();return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not available in this browser.');return;}try{state.voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});state.voiceChunks=[];state.voiceRecorder=new MediaRecorder(state.voiceStream);state.voiceRecorder.ondataavailable=e=>{if(e.data.size)state.voiceChunks.push(e.data);};state.voiceRecorder.onstop=async()=>{const blob=new Blob(state.voiceChunks,{type:state.voiceChunks[0]?.type||'audio/webm'});state.voiceStream?.getTracks().forEach(t=>t.stop());state.voiceStream=null;state.voiceRecorder=null;if(blob.size)await sendAttachment(new File([blob],`voice-${Date.now()}.webm`,{type:blob.type}),conversation);};state.voiceRecorder.start();toast('Recording. Tap the microphone again to stop.');}catch{toast('Microphone permission was denied.');}}
+    function stopVoiceRecording(discard=false){if(state.voiceRecorder&&state.voiceRecorder.state!=='inactive'){if(discard){state.voiceRecorder.onstop=null;state.voiceRecorder.stop();state.voiceStream?.getTracks().forEach(t=>t.stop());state.voiceStream=null;}else state.voiceRecorder.stop();}}
+    async function shareOneTimeLocation(c){try{if(!navigator.geolocation)throw new Error('Location is not supported.');const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:15000,maximumAge:0}));if(!confirm(`Share a one-time GPS pin in ${conversationTitle(c)}? It is visible to this conversation for up to 30 minutes and you can revoke it from the map.`))return;const expires=new Date(Date.now()+30*60*1000).toISOString();const {data,error}=await sb.from('location_shares').insert({conversation_id:c.id,user_id:state.user.id,latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy_m:Math.round(pos.coords.accuracy),expires_at:expires}).select('id').single();if(error)throw error;const msg=await sb.from('messages').insert({conversation_id:c.id,sender_id:state.user.id,content:'',location_share_id:data.id});if(msg.error)throw msg.error;toast('One-time location shared.');}catch(e){toast(e.message||'Could not share location.');}}
+
+    // Global incoming-call listener. Calls ring while WSG is open; push notifications need a separate service.
+    function subscribeGlobal(){
+      if(state.globalChannel)sb.removeChannel(state.globalChannel);
+      state.globalChannel=sb.channel('wsg-global-'+state.user.id)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
+          if(state.activeConversation?.id===payload.new.conversation_id){if(!state.messages.some(m=>m.id===payload.new.id)){state.messages.push(payload.new);renderChat();}}else{await loadConversations();if(state.tab==='chats'&&!state.activeConversation)renderChats();}
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},async()=>{
+          await loadConversations();
+          if(state.tab==='chats'&&!state.activeConversation)renderChats();
+        })
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'friend_requests'},async payload=>{
+          if(payload.new.to_user===state.user.id){await loadRequests();if(state.tab==='chats'&&!state.activeConversation)renderChats();}
+        })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'friend_requests'},async payload=>{
+          if(payload.new.from_user===state.user.id||payload.new.to_user===state.user.id){await refreshAll();if(state.tab==='chats'&&!state.activeConversation)renderChats();}
+        })
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_sessions'},async payload=>{
+          if(payload.new.started_by===state.user.id||payload.new.state==='ended')return;let conv=state.conversations.find(c=>c.id===payload.new.conversation_id);if(!conv){await loadConversations();conv=state.conversations.find(c=>c.id===payload.new.conversation_id);}if(!conv)return;state.incomingCall={...payload.new,conversation:conv};showIncomingCall();
+        })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'call_sessions'},payload=>{
+          if(state.incomingCall?.id===payload.new.id&&payload.new.state==='ended'){state.incomingCall=null;closeModal();}
+          if(state.callSession?.id===payload.new.id&&payload.new.state==='ended'&&!state.endingCall)endCall(false);
+        })
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'location_shares'},()=>{if(state.tab==='map')loadPins();})
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},payload=>{
+          const p=payload.new;
+          state.friends=state.friends.map(f=>f.id===p.id?{...f,...p}:f);
+          state.conversations=state.conversations.map(c=>({...c,conversation_members:(c.conversation_members||[]).map(m=>m.user_id===p.id?{...m,profile:{...(m.profile||{}),...p}}:m)}));
+          if(state.activeConversation?.id){state.activeConversation=state.conversations.find(c=>c.id===state.activeConversation.id)||state.activeConversation;}
+          document.querySelectorAll(`[data-member-status="${p.id}"]`).forEach(el=>el.innerHTML=activeIndicator(p));
+          document.querySelectorAll(`[data-friend-status="${p.id}"]`).forEach(el=>el.innerHTML=activeIndicator(p));
+        })
+        .subscribe();
+    }
+    function showIncomingCall(){if(!state.incomingCall||state.activeCallModal)return;const c=state.incomingCall.conversation;$('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Incoming ${state.incomingCall.call_type} call</h2></div><p class="subcopy">${esc(conversationTitle(c))} is calling this conversation.</p><div class="row" style="margin-top:18px"><button id="declineCall" class="danger-btn grow">Decline</button><button id="acceptCall" class="primary grow">Join call</button></div></div></div>`;$('declineCall').onclick=async()=>{const s=state.incomingCall;state.incomingCall=null;closeModal();if(s?.conversation?.type==='direct')await sb.rpc('end_call',{p_call_id:s.id});};$('acceptCall').onclick=async()=>{const s=state.incomingCall;state.incomingCall=null;closeModal();await joinCall(s,s.conversation);};}
+    async function startCall(type,c){const {data,error}=await sb.rpc('start_call',{p_conversation_id:c.id,p_call_type:type});if(error){toast(error.message);return;}const call=Array.isArray(data)?data[0]:data;if(!call?.id){toast('Could not start this call.');return;}await joinCall({...call,call_type:type,conversation_id:c.id},c);}
+    async function joinCall(session,c){if(state.callRoom){toast('You are already in a call.');return;}state.callSession=session;state.callConversation=c;state.activeCallModal=true;renderCallShell(session,c,'Connecting…');try{const {data,error}=await sb.functions.invoke(cfg.LIVEKIT_TOKEN_FUNCTION||'livekit-token',{body:{callSessionId:session.id}});if(error)throw error;if(!data?.serverUrl||!data?.token)throw new Error(data?.error||'Calling service did not return a room token.');const room=new Room({adaptiveStream:true,dynacast:true});state.callRoom=room;setupRoomEvents(room);await room.connect(data.serverUrl,data.token);room.remoteParticipants.forEach(ensureCallPersonTile);await room.localParticipant.setMicrophoneEnabled(true);if(session.call_type==='video'){try{await room.localParticipant.setCameraEnabled(true);}catch(cameraError){toast('Camera unavailable. Continuing as a voice call.');}}await room.startAudio().catch(()=>{const status=$('callStatus');if(status){status.textContent='Connected · tap here to enable call audio';status.style.cursor='pointer';status.onclick=()=>room.startAudio().then(()=>{status.textContent='Connected';status.onclick=null;}).catch(()=>toast('Tap your device audio controls to enable sound.'));}});const activeResult=await sb.rpc('mark_call_active',{p_call_id:session.id});if(activeResult.error)throw activeResult.error;state.liveCallStartedAt=Date.now();startCallTimer();clearInterval(state.callHeartbeat);state.callHeartbeat=setInterval(()=>{if(state.callSession)sb.rpc('ping_call',{p_call_id:state.callSession.id});},20000);$('callStatus').textContent='Connected';}catch(e){toast(e.message||'Could not connect the call.');await endCall(true);}}
+    function renderCallShell(session,c,status){const members=conversationMembers(c);$('callRoot').innerHTML=`<div class="call-screen"><div class="call-head"><small>WSG ${c.type==='group'?'GROUP':'PRIVATE'} CALL</small><span id="callTimer" class="call-timer">00:00</span></div><div class="call-stage"><div id="callGrid" class="call-grid ${c.type==='direct'?'single':''}">${c.type==='group'?`<div class="call-person" id="call-person-${state.user.id}"><div class="call-avatar" style="background:${esc(state.profile.avatar_color)}">${esc(initials(state.profile.display_name))}</div><b>You</b></div>`:''}${members.filter(m=>m.id!==state.user.id).map(m=>`<div class="call-person" id="call-person-${m.id}"><div class="call-avatar" style="background:${esc(m.avatar_color)}">${esc(initials(m.display_name))}</div><b>${esc(m.display_name)}</b></div>`).join('')}</div></div><div id="callStatus" class="call-status">${esc(status)}</div><div class="call-controls"><button id="muteCall" aria-label="Mute microphone" aria-pressed="false">🎙</button><button id="cameraCall" aria-label="Turn camera on" aria-pressed="false">▣</button><button id="flipCall" aria-label="Switch camera">↻</button><button id="hangCall" class="hang" aria-label="End call">☎</button></div></div>`;$('muteCall').onclick=toggleCallMic;$('cameraCall').onclick=toggleCallCamera;$('flipCall').onclick=switchCallCamera;$('hangCall').onclick=()=>endCall(true);if(session.call_type==='voice')$('cameraCall').title='Turn camera on during a voice call';}
+    function ensureCallPersonTile(participant){
+      const grid=$('callGrid');if(!grid||!participant)return;
+      let tile=$(`call-person-${participant.identity}`);if(tile)return tile;
+      tile=document.createElement('div');tile.className='call-person';tile.id=`call-person-${participant.identity}`;
+      const member=conversationMembers(state.callConversation||state.activeConversation||{}).find(m=>m.id===participant.identity);
+      const name=member?.display_name||participant.name||'Friend';
+      const avatar=document.createElement('div');avatar.className='call-avatar';avatar.style.background=member?.avatar_color||'#315f91';avatar.textContent=initials(name);
+      const label=document.createElement('b');label.textContent=name;
+      tile.append(avatar,label);grid.appendChild(tile);return tile;
+    }
+    function setupRoomEvents(room){room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachRemoteTrack(track,participant));room.on(RoomEvent.LocalTrackPublished,(publication)=>{if(publication.track)attachLocalTrack(publication.track);});room.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));room.on(RoomEvent.ParticipantConnected,p=>{ensureCallPersonTile(p);toast(`${p.name||'A friend'} joined the call.`);});room.on(RoomEvent.ParticipantDisconnected,p=>{document.getElementById(`call-person-${p.identity}`)?.remove();toast(`${p.name||'A friend'} left the call.`);});room.on(RoomEvent.Disconnected,()=>{if(state.activeCallModal&&!state.endingCall)endCall(true);});}
+    function attachLocalTrack(track){const grid=$('callGrid');if(!grid)return;let tile=$(`call-person-${state.user.id}`);if(!tile){tile=document.createElement('div');tile.className='call-person'+(state.callConversation?.type==='direct'?' local-pip':'');tile.id=`call-person-${state.user.id}`;tile.innerHTML=`<div class="call-avatar" style="background:${esc(state.profile.avatar_color)}">${esc(initials(state.profile.display_name))}</div><b>You</b>`;grid.appendChild(tile);}if(track.kind===Track.Kind.Video){const el=track.attach();el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';tile.prepend(el);tile.querySelector('.call-avatar')?.classList.add('hidden');}else{const el=track.attach();el.style.display='none';tile.appendChild(el);}}
+    function attachRemoteTrack(track,participant){const grid=$('callGrid');if(!grid)return;const tile=ensureCallPersonTile(participant);if(!tile)return;const el=track.attach();if(track.kind===Track.Kind.Video){el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';tile.prepend(el);tile.querySelector('.call-avatar')?.classList.add('hidden');}else{el.autoplay=true;el.style.display='none';tile.appendChild(el);}}
+    async function toggleCallMic(){if(!state.callRoom)return;try{const enabled=!(state.callRoom.localParticipant.isMicrophoneEnabled);await state.callRoom.localParticipant.setMicrophoneEnabled(enabled);$('muteCall').setAttribute('aria-pressed',String(!enabled));$('muteCall').textContent=enabled?'🎙':'🔇';}catch{toast('Could not change microphone state. Check browser permissions.');}}
+    async function toggleCallCamera(){if(!state.callRoom)return;try{const enabled=!(state.callRoom.localParticipant.isCameraEnabled);await state.callRoom.localParticipant.setCameraEnabled(enabled);$('cameraCall').setAttribute('aria-pressed',String(enabled));$('cameraCall').textContent=enabled?'📹':'▣';}catch{toast('Could not change camera state. Check browser permissions.');}}
+    async function switchCallCamera(){if(!state.callRoom)return;try{const devices=await navigator.mediaDevices.enumerateDevices();const cams=devices.filter(d=>d.kind==='videoinput');if(cams.length<2){toast('This device has only one available camera.');return;}const current=state.callRoom.getActiveDevice?.('videoinput');const next=cams.find(d=>d.deviceId!==current)||cams[0];await state.callRoom.switchActiveDevice('videoinput',next.deviceId);}catch{toast('Could not switch camera on this device.');}}
+    function startCallTimer(){clearInterval(state.callTimer);state.callTimer=setInterval(()=>{if(!state.liveCallStartedAt||!$('callTimer'))return;const s=Math.floor((Date.now()-state.liveCallStartedAt)/1000);$('callTimer').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);}
+    async function endCall(updateServer=true){if(state.endingCall)return;state.endingCall=true;clearInterval(state.callTimer);state.callTimer=null;clearInterval(state.callHeartbeat);state.callHeartbeat=null;state.liveCallStartedAt=null;const room=state.callRoom;state.callRoom=null;if(room)await room.disconnect();if(updateServer&&state.callSession)await sb.rpc('end_call',{p_call_id:state.callSession.id});state.callSession=null;state.callConversation=null;state.activeCallModal=false;$('callRoot').innerHTML='';state.endingCall=false;if(state.incomingCall)showIncomingCall();}
+
+    async function renderMap(){
+      $('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">OPTIONAL LOCATION</div><h1>Map</h1><p class="subcopy">Only pins someone deliberately shares. No background tracking.</p></div><button id="myPosition" class="secondary small-btn">My location</button></div><div class="map-box"><div id="mapCanvas" style="position:absolute;inset:0"><div class="map-fallback"><b>Apple Maps</b><span class="subcopy">Add your domain-restricted MapKit JS token in config.js to enable the interactive map.</span></div></div><div class="map-zoom"><button id="mapZoomIn" aria-label="Zoom in">＋</button><button id="mapZoomOut" aria-label="Zoom out">−</button></div></div><div class="row" style="margin-top:12px"><select id="mapChat" class="field grow"><option value="">Choose a conversation to share with</option>${state.conversations.map(c=>`<option value="${c.id}">${esc(conversationTitle(c))}</option>`).join('')}</select><button id="shareMapLocation" class="primary small-btn">Share pin</button></div><div class="section-label"><span>Recent shared pins</span><button id="refreshPins">Refresh</button></div><div id="pinsList" class="location-list"></div>`;
+      $('myPosition').onclick=getMyPosition;$('mapZoomIn').onclick=()=>zoomMap(.5);$('mapZoomOut').onclick=()=>zoomMap(2);$('shareMapLocation').onclick=async()=>{const id=$('mapChat').value;if(!id)return toast('Choose a conversation first.');const c=state.conversations.find(x=>x.id===id);await shareOneTimeLocation(c);await loadPins();};$('refreshPins').onclick=loadPins;await initMapKit();await loadPins();
+    }
+    async function initMapKit(){if(!cfg.APPLE_MAPKIT_TOKEN){return;}try{if(!window.mapkit){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}if(!state.mapkitReady){mapkit.init({authorizationCallback:done=>done(cfg.APPLE_MAPKIT_TOKEN)});state.mapkitReady=true;}state.map=null;const center=new mapkit.Coordinate(51.5072,-0.1276);state.map=new mapkit.Map('mapCanvas',{center,region:new mapkit.CoordinateRegion(center,new mapkit.CoordinateSpan(.08,.08)),showsCompass:mapkit.FeatureVisibility.Visible,showsScale:mapkit.FeatureVisibility.Visible});}catch(e){console.error(e);$('mapCanvas').innerHTML='<div class="map-fallback">Could not load Apple Maps. Check the token and allowed website domain in Apple Developer.</div>';}}
+    function zoomMap(factor){if(!state.map||!window.mapkit){toast('Interactive Apple Maps needs a valid MapKit token in config.js.');return;}const span=state.map.region.span;const lat=Math.max(.0005,Math.min(120,span.latitudeDelta*factor));const lon=Math.max(.0005,Math.min(120,span.longitudeDelta*factor));state.map.region=new mapkit.CoordinateRegion(state.map.center,new mapkit.CoordinateSpan(lat,lon));}
+    function focusSharedPin(id){const p=state.mapPins.find(x=>x.id===id);if(!p)return toast('That location has expired or was revoked.');if(state.map&&window.mapkit){const c=new mapkit.Coordinate(p.latitude,p.longitude);state.map.setCenterAnimated(c);state.map.region=new mapkit.CoordinateRegion(c,new mapkit.CoordinateSpan(.003,.003));}else window.open(`https://maps.apple.com/?ll=${p.latitude},${p.longitude}`,'_blank','noopener');}
+    async function loadPins(){const {data,error}=await sb.from('location_shares').select('id,conversation_id,user_id,latitude,longitude,accuracy_m,created_at,expires_at,profile:profiles(display_name,username,avatar_color,last_seen_at)').gt('expires_at',new Date().toISOString()).is('revoked_at',null).order('created_at',{ascending:false}).limit(50);if(error){toast(error.message);return;}state.mapPins=data||[];const pins=$('pinsList');if(pins)pins.innerHTML=state.mapPins.length?state.mapPins.map(p=>`<div class="location-row"><div class="avatar small" style="background:${esc(p.profile?.avatar_color||'#438dff')}">⌖</div><div class="grow"><div class="chat-name">${esc(p.profile?.display_name||'Friend')} shared a pin</div><div class="chat-meta">${since(p.created_at)} · ${activeLabel(p.profile)} · approx. ${p.accuracy_m??'?'}m accuracy</div></div><button class="secondary small-btn" data-focus-pin="${p.id}">View</button><a class="secondary small-btn" style="text-decoration:none;display:grid;place-items:center" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=${p.latitude},${p.longitude}">Apple Maps</a>${p.user_id===state.user.id?`<button class="danger-btn small-btn" data-revoke="${p.id}">Stop</button>`:''}</div>`).join(''):'<div class="empty">No active shared pins. Location sharing expires automatically after 30 minutes.</div>';document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('revoke_location_share',{p_share_id:b.dataset.revoke});if(error)toast(error.message);else loadPins();});document.querySelectorAll('[data-focus-pin]').forEach(b=>b.onclick=()=>focusSharedPin(b.dataset.focusPin));if(state.map){state.map.removeAnnotations(state.map.annotations);const anns=state.mapPins.map(p=>new mapkit.MarkerAnnotation(new mapkit.Coordinate(p.latitude,p.longitude),{title:p.profile?.display_name||'Shared pin',subtitle:`${since(p.created_at)} · ${activeLabel(p.profile)}`}));if(anns.length){state.map.addAnnotations(anns);state.map.showItems(anns);}if(state.focusMapPinId){const focusId=state.focusMapPinId;state.focusMapPinId=null;focusSharedPin(focusId);}}}
+    async function getMyPosition(){try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:15000,maximumAge:0}));if(window.mapkit&&state.map){const c=new mapkit.Coordinate(pos.coords.latitude,pos.coords.longitude);state.map.setCenterAnimated(c);state.map.region=new mapkit.CoordinateRegion(c,new mapkit.CoordinateSpan(.01,.01));}else{$('mapCanvas').innerHTML=`<div class="map-fallback"><b>Location found</b><span class="subcopy">Accuracy approximately ${Math.round(pos.coords.accuracy)} metres.</span><a class="primary small-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=${pos.coords.latitude},${pos.coords.longitude}">Open in Apple Maps</a></div>`;}}catch{toast('Location permission was denied or unavailable.');}}
+
+    async function renderCamera(){
+      $('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">CAPTURE A MOMENT</div><h1>Camera</h1><p class="subcopy">Photos and videos stay on this device until you choose to send them.</p></div><button id="openPhotos" class="secondary small-btn">Photos ▦</button></div><div class="camera-box"><video id="cameraVideo" autoplay playsinline muted></video><div class="camera-overlay"><button id="flipCamera" class="icon-btn">↻</button><button id="takePhoto" class="shutter" aria-label="Take photo"></button><button id="recordVideo" class="icon-btn">●</button></div></div><div class="camera-tools"><button id="startCamera" class="secondary">Start camera</button><button id="stopCamera" class="secondary">Stop camera</button></div><div id="cameraHint" class="notice">Camera permission is requested only when you tap Start camera. Use the Photos tab to review saved items.</div>`;
+      $('openPhotos').onclick=()=>{state.tab='photos';render();};$('startCamera').onclick=startCamera;$('stopCamera').onclick=stopCamera;$('flipCamera').onclick=flipCamera;$('takePhoto').onclick=capturePhoto;$('recordVideo').onclick=toggleVideoRecord;
+    }
+    async function startCamera(){try{stopCamera();state.cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:state.currentCamera},audio:false});$('cameraVideo').srcObject=state.cameraStream;$('cameraHint').textContent='Camera is active on this device.';}catch(e){$('cameraHint').textContent=e.message||'Camera permission was denied.';}}
+    function stopCamera(){if(state.cameraStream){state.cameraStream.getTracks().forEach(t=>t.stop());state.cameraStream=null;}const v=$('cameraVideo');if(v)v.srcObject=null;}
+    async function flipCamera(){state.currentCamera=state.currentCamera==='user'?'environment':'user';if(state.cameraStream)await startCamera();}
+    async function capturePhoto(){const v=$('cameraVideo');if(!v?.srcObject)return toast('Start the camera first.');const canvas=document.createElement('canvas');canvas.width=v.videoWidth||720;canvas.height=v.videoHeight||1280;canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9));if(blob){await saveGallery(blob,'image/jpeg');toast('Photo saved to this device.');}}
+    async function toggleVideoRecord(){const b=$('recordVideo');if(state.mediaRecorder?.state==='recording'){state.mediaRecorder.stop();b.textContent='●';return;}if(!state.cameraStream)return toast('Start the camera first.');if(!window.MediaRecorder)return toast('Video recording is not supported in this browser.');state.mediaChunks=[];state.mediaRecorder=new MediaRecorder(state.cameraStream);state.mediaRecorder.ondataavailable=e=>{if(e.data.size)state.mediaChunks.push(e.data);};state.mediaRecorder.onstop=async()=>{const blob=new Blob(state.mediaChunks,{type:state.mediaChunks[0]?.type||'video/webm'});await saveGallery(blob,blob.type);toast('Video saved to this device.');};state.mediaRecorder.start();b.textContent='■';toast('Recording video. Tap stop to finish.');}
+
+    function dbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open('wsg-v1-local',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('gallery'))db.createObjectStore('gallery',{keyPath:'id'});if(!db.objectStoreNames.contains('vault'))db.createObjectStore('vault',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+    async function dbPut(store,item){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(item);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+    async function dbAll(store){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly');const req=tx.objectStore(store).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+    async function dbDelete(store,id){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+    async function saveGallery(blob,type){const id=crypto.randomUUID();await dbPut('gallery',{id,blob,type,created_at:Date.now()});}
+    async function renderPhotos(){const items=(await dbAll('gallery')).sort((a,b)=>b.created_at-a.created_at);$('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">YOUR MEDIA</div><h1>Photos</h1><p class="subcopy">Your private camera roll on this device.</p></div><button id="importMedia" class="secondary small-btn">＋ Import</button></div><input id="mediaImport" class="hidden" type="file" accept="image/*,video/*" multiple><div class="row" style="margin-bottom:15px"><button id="openVault" class="primary grow">🔒 My Eyes Only</button><span class="pill">${items.length} saved</span></div><div id="gallery" class="media-grid">${items.map(i=>`<button class="media-tile" data-gallery="${i.id}">${i.type.startsWith('video/')?'<span>▶ Video</span>':'<span>▧ Photo</span>'}</button>`).join('')}</div>${items.length?'':'<div class="empty" style="margin-top:10px"><strong>Your camera roll is empty</strong>Capture a photo or import one from your device.</div>'}`;
+      $('importMedia').onclick=()=>$('mediaImport').click();$('mediaImport').onchange=async e=>{for(const f of e.target.files){if(f.type.startsWith('image/')||f.type.startsWith('video/'))await saveGallery(f,f.type);}renderPhotos();};$('openVault').onclick=unlockVault;for(const b of document.querySelectorAll('[data-gallery]'))b.onclick=()=>openGalleryItem(b.dataset.gallery);const all=await dbAll('gallery');for(const b of document.querySelectorAll('[data-gallery]')){const it=all.find(x=>x.id===b.dataset.gallery);if(it){const url=URL.createObjectURL(it.blob);b.innerHTML=it.type.startsWith('video/')?`<video src="${url}" muted></video>`:`<img src="${url}" alt="Saved photo">`;}}
+    }
+    async function openGalleryItem(id){const i=(await dbAll('gallery')).find(x=>x.id===id);if(!i)return;const url=URL.createObjectURL(i.blob);openModal(`<div class="modal-head"><h2>Saved media</h2><button class="icon-btn" data-close>×</button></div>${i.type.startsWith('video/')?`<video src="${url}" controls playsinline style="width:100%;border-radius:14px"></video>`:`<img src="${url}" style="width:100%;border-radius:14px">`}<div class="row" style="margin-top:12px"><button id="vaultThis" class="secondary grow">Move to My Eyes Only</button><button id="deleteMedia" class="danger-btn">Delete</button></div>`);$('vaultThis').onclick=async()=>{closeModal();await unlockVault(id);};$('deleteMedia').onclick=async()=>{await dbDelete('gallery',id);closeModal();renderPhotos();};}
+    function vaultMetaKey(){return `wsg-vault-meta-${state.user.id}`;}
+    async function deriveVaultKey(pin,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+    async function encryptVault(key,buffer){const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buffer);return {iv:[...iv],cipher};}
+    async function decryptVault(key,item){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(item.iv)},key,item.cipher);}
+    async function unlockVault(moveId=null){const meta=JSON.parse(localStorage.getItem(vaultMetaKey())||'null');openModal(`<div class="modal-head"><h2>🔒 My Eyes Only</h2><button class="icon-btn" data-close>×</button></div><p class="subcopy">${meta?'Enter your secret code to unlock your encrypted local vault.':'Create a 6–12 digit secret code for this device.'}</p><div class="field-group" style="margin-top:14px"><label class="field-label">Secret code</label><input id="vaultPin" type="password" class="field" inputmode="numeric" maxlength="12" placeholder="••••••"></div><div id="vaultError" class="auth-error"></div><button id="vaultUnlockBtn" class="primary full">${meta?'Unlock':'Create vault'}</button>`);$('vaultUnlockBtn').onclick=async()=>{const pin=$('vaultPin').value;if(!/^\d{6,12}$/.test(pin)){$('vaultError').textContent='Use 6–12 digits.';$('vaultError').classList.add('show');return;}try{let salt,key;if(meta){salt=new Uint8Array(meta.salt);key=await deriveVaultKey(pin,salt);const bytes=await decryptVault(key,{iv:meta.checkIv,cipher:Uint8Array.from(atob(meta.check),c=>c.charCodeAt(0)).buffer});if(new TextDecoder().decode(bytes)!=='WSG-VAULT-OK')throw new Error('Wrong code.');}else{salt=crypto.getRandomValues(new Uint8Array(16));key=await deriveVaultKey(pin,salt);const check=await encryptVault(key,new TextEncoder().encode('WSG-VAULT-OK'));localStorage.setItem(vaultMetaKey(),JSON.stringify({salt:[...salt],checkIv:check.iv,check:btoa(String.fromCharCode(...new Uint8Array(check.cipher)))}));}state.vaultKey=key;closeModal();await renderVault();if(moveId)await moveGalleryToVault(moveId);}catch{$('vaultError').textContent='That code did not unlock the vault.';$('vaultError').classList.add('show');}};}
+    async function moveGalleryToVault(id){const i=(await dbAll('gallery')).find(x=>x.id===id);if(!i||!state.vaultKey)return;const enc=await encryptVault(state.vaultKey,await i.blob.arrayBuffer());await dbPut('vault',{id:crypto.randomUUID(),owner_id:state.user.id,type:i.type,iv:enc.iv,cipher:enc.cipher,created_at:Date.now()});await dbDelete('gallery',id);await renderVault();}
+    async function renderVault(){if(!state.vaultKey){state.tab='photos';renderPhotos();return;}const items=(await dbAll('vault')).filter(x=>x.owner_id===state.user.id).sort((a,b)=>b.created_at-a.created_at);$('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">PRIVATE ON THIS DEVICE</div><h1>My Eyes Only</h1><p class="subcopy">Encrypted media. Your secret code is not stored.</p></div><button id="lockVault" class="secondary small-btn">Lock</button></div><input id="vaultImport" class="hidden" type="file" accept="image/*,video/*" multiple><button id="addVault" class="secondary full" style="margin-bottom:13px">＋ Add files directly</button><div id="vaultGrid" class="media-grid">${items.map(i=>`<button class="media-tile" data-vault="${i.id}">${i.type.startsWith('video/')?'▶':'🔒'}</button>`).join('')}</div>${items.length?'':'<div class="empty"><strong>Nothing hidden yet</strong>Move photos from your camera roll or import files.</div>'}`;$('lockVault').onclick=()=>{state.vaultKey=null;renderPhotos();};$('addVault').onclick=()=>$('vaultImport').click();$('vaultImport').onchange=async e=>{for(const f of e.target.files){const enc=await encryptVault(state.vaultKey,await f.arrayBuffer());await dbPut('vault',{id:crypto.randomUUID(),owner_id:state.user.id,type:f.type,iv:enc.iv,cipher:enc.cipher,created_at:Date.now()});}renderVault();};for(const b of document.querySelectorAll('[data-vault]'))b.onclick=()=>openVaultItem(b.dataset.vault);
+    }
+    async function openVaultItem(id){const i=(await dbAll('vault')).find(x=>x.id===id&&x.owner_id===state.user.id);if(!i||!state.vaultKey)return;const bytes=await decryptVault(state.vaultKey,i);const blob=new Blob([bytes],{type:i.type}),url=URL.createObjectURL(blob);openModal(`<div class="modal-head"><h2>Private media</h2><button class="icon-btn" data-close>×</button></div>${i.type.startsWith('video/')?`<video src="${url}" controls playsinline style="width:100%"></video>`:`<img src="${url}" style="width:100%">`}<button id="deleteVaultItem" class="danger-btn full" style="margin-top:12px">Delete encrypted item</button>`);$('deleteVaultItem').onclick=async()=>{await dbDelete('vault',id);closeModal();renderVault();};}
+
+    async function openBlockedAccounts(){
+      const {data,error}=await sb.rpc('list_wsg_blocked_users');
+      if(error){toast(error.message);return;}
+      const rows=data||[];
+      openModal(`<div class="modal-head"><h2>Blocked accounts</h2><button class="icon-btn" data-close>×</button></div><div class="list">${rows.length?rows.map(p=>`<div class="list-row"><div class="grow"><div class="chat-name">${esc(p.display_name)}</div><div class="chat-meta">@${esc(p.username)}</div></div><button class="secondary small-btn" data-unblock="${p.blocked_id}">Unblock</button></div>`).join(''):'<div class="empty">No blocked accounts.</div>'}</div>`);
+      document.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('unblock_wsg_user',{p_target:b.dataset.unblock});if(error){toast(error.message);return;}await openBlockedAccounts();toast('Account unblocked. You will need to send a new friend request to reconnect.');});
+    }
+
+    function renderProfile(){const p=state.profile;$('main').innerHTML=`<div class="page-head"><div><div class="eyebrow">YOUR ACCOUNT</div><h1>Profile</h1></div><span class="pill">SIGNED IN</span></div><div class="card profile-card"><div class="avatar big" style="background:${esc(p.avatar_color)}">${esc(initials(p.display_name))}</div><h2>${esc(p.display_name)}</h2><p style="margin:5px 0 0;font-size:12px">@${esc(p.username)}</p><p style="margin:5px 0 0;font-size:11px">${esc(state.user.email)}</p><button id="editProfile" class="secondary small-btn" style="margin-top:13px">Edit profile</button></div><div class="section-label"><span>Appearance</span></div><div class="card" style="padding:4px 13px"><div class="setting-row"><div class="setting-info"><strong>Theme</strong><span>Use your phone setting or choose.</span></div><select id="themeSelect" class="field" style="width:125px;min-height:38px;padding:6px"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></div></div><div class="section-label"><span>Privacy</span></div><div class="card" style="padding:4px 13px"><div class="setting-row"><div class="setting-info"><strong>Location sharing</strong><span>One-time pins only; expire after 30 minutes.</span></div><button id="profileMap" class="secondary small-btn">Map</button></div><div class="setting-row"><div class="setting-info"><strong>My Eyes Only</strong><span>Local encrypted media vault.</span></div><button id="profileVault" class="secondary small-btn">Open</button></div><div class="setting-row"><div class="setting-info"><strong>Blocked accounts</strong><span>Manage people you have blocked.</span></div><button id="blockedAccounts" class="secondary small-btn">Manage</button></div></div><div class="section-label"><span>Account</span></div><div class="card" style="padding:4px 13px"><div class="setting-row"><div class="setting-info"><strong>Password recovery</strong><span>Send a reset link to your email.</span></div><button id="profileReset" class="secondary small-btn">Send email</button></div><div class="setting-row"><div class="setting-info"><strong>Log out</strong><span>Your account and cloud chats remain on the server.</span></div><button id="logout" class="danger-btn small-btn">Log out</button></div></div><div class="notice">Your WSG account, friend list and messages are stored in the cloud database. Photos in My Eyes Only remain encrypted on this device and do not sync.</div>`;$('themeSelect').value=state.theme;$('themeSelect').onchange=e=>{state.theme=e.target.value;localStorage.setItem('wsg-theme',state.theme);applyTheme();};$('profileMap').onclick=()=>{state.tab='map';render();};$('profileVault').onclick=()=>unlockVault();$('blockedAccounts').onclick=openBlockedAccounts;$('profileReset').onclick=async()=>{const {error}=await sb.auth.resetPasswordForEmail(state.user.email,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Password reset email sent if the account exists.');};$('logout').onclick=async()=>{await leaveApp();await sb.auth.signOut();};$('editProfile').onclick=editProfile;}
+    function editProfile(){const p=state.profile;openModal(`<div class="modal-head"><h2>Edit profile</h2><button class="icon-btn" data-close>×</button></div><div class="field-group"><label class="field-label">Display name</label><input id="editDisplay" class="field" maxlength="24" value="${esc(p.display_name)}"></div><div class="field-group"><label class="field-label">Avatar colour</label><select id="editColor" class="field"><option value="#438dff">Electric blue</option><option value="#7458d6">Violet</option><option value="#138b83">Teal</option><option value="#d27a36">Amber</option><option value="#31506f">Midnight</option></select></div><button id="saveProfile" class="primary full">Save</button>`);$('editColor').value=p.avatar_color;$('saveProfile').onclick=async()=>{const display_name=$('editDisplay').value.trim(),avatar_color=$('editColor').value;if(display_name.length<2)return toast('Display name is too short.');const {data,error}=await sb.from('profiles').update({display_name,avatar_color}).eq('id',state.user.id).select().single();if(error)return toast(error.message);state.profile=data;closeModal();renderProfile();};}
+
+    // Session restoration is managed by Supabase Auth; the refresh token persists across app closes.
+    sb?.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY'){
+        queueMicrotask(()=>{openModal(`<div class="modal-head"><h2>Set a new password</h2></div><div class="field-group"><label class="field-label">New password</label><input id="newPassword" type="password" class="field" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div><button id="saveNewPassword" class="primary full">Update password</button>`);$('saveNewPassword').onclick=async()=>{const v=$('newPassword').value;if(v.length<8)return toast('Use at least 8 characters.');const {error}=await sb.auth.updateUser({password:v});if(error)toast(error.message);else{closeModal();toast('Password updated.');}};});
+      }
+      if(session?.user)queueMicrotask(()=>enterApp(session.user));
+      else if(event==='SIGNED_OUT'&&state.user)queueMicrotask(()=>leaveApp());
+    });
+    if(sb){const {data:{session}}=await sb.auth.getSession();if(session?.user)await enterApp(session.user);}
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateLastSeen();});
+    if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(console.warn);
+    window.addEventListener('pagehide',()=>{stopCamera();stopVoiceRecording(true);if(state.callSession)void endCall(true);else if(state.callRoom)state.callRoom.disconnect();});
+  </script>
+</body>
+</html>
